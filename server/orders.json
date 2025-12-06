@@ -1,0 +1,25 @@
+[
+  {
+    "orderId": "order_RoSqx2PAH7l5QX",
+    "orderStatus": "paid",
+    "courses": [
+      {
+        "courseId": "64fa1c9e3b7d92001c4a7f21",
+        "courseName": "Node.js Fundamentals Course"
+      },
+      {
+        "courseId": "64fb2d7a9f4c11002e6d3c48",
+        "courseName": "The Complete JavaScript Course"
+      },
+      {
+        "courseId": "64f9ef2b7a3c450018a9d6b2",
+        "courseName": "The Complete React Course"
+      }
+    ],
+    "totalAmount": 11997,
+    "createdAt": "2025-12-06T20:52:34.848Z",
+    "userName": "Varun",
+    "userContact": "7894561230",
+    "paidAt": "2025-12-06T20:52:57.361Z"
+  }
+]

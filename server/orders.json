@@ -1,40 +1,17 @@
 [
   {
-    "orderId": "order_RoSqx2PAH7l5QX",
+    "orderId": "order_RtIjdb3H4bA1Bl",
     "orderStatus": "paid",
     "courses": [
       {
         "courseId": "64fa1c9e3b7d92001c4a7f21",
         "courseName": "Node.js Fundamentals Course"
-      },
-      {
-        "courseId": "64fb2d7a9f4c11002e6d3c48",
-        "courseName": "The Complete JavaScript Course"
-      },
-      {
-        "courseId": "64f9ef2b7a3c450018a9d6b2",
-        "courseName": "The Complete React Course"
       }
     ],
-    "totalAmount": 11997,
-    "createdAt": "2025-12-06T20:52:34.848Z",
-    "userName": "Varun",
-    "userContact": "7894561230",
-    "paidAt": "2025-12-06T20:52:57.361Z"
-  },
-  {
-    "orderId": "order_Rt3r3K5t8jQ7M4",
-    "orderStatus": "paid",
-    "courses": [
-      {
-        "courseId": "64fbd2c14e6f82001f2b5a7c",
-        "courseName": "Git and GitHub Fundamentals"
-      }
-    ],
-    "totalAmount": 1499,
-    "createdAt": "2025-12-18T11:40:20.356Z",
-    "userName": "Varun",
-    "userContact": "7894561230",
-    "paidAt": "2025-12-18T11:41:04.141Z"
+    "totalAmount": 4999,
+    "createdAt": "2025-12-19T02:13:42.522Z",
+    "paidAt": "2025-12-19T02:13:54.618Z",
+    "webhookReceivedAt": "2025-12-19T02:13:54.619Z",
+    "frontendReceivedAt": "2025-12-19T02:14:07.636Z"
   }
 ]

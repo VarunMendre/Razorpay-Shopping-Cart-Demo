@@ -1,9 +1,12 @@
 import express from "express";
 import courses from "./courses.json" with { type: "json" };
 import ordersJson from "./orders.json" with { type: "json" };
+import crypto from "crypto";
 import Razorpay from "razorpay";
 import cors from "cors";
+
 import { writeFile } from "node:fs/promises";
+import { error } from "node:console";
 
 const app = express();
 
@@ -18,6 +21,52 @@ const instance = new Razorpay({
   key_id: process.env.RZP_TEST_KEY_ID,
   key_secret: process.env.RZP_TEST_CLIENT_SECRET,
 });
+
+const signatureSecret = process.env.RZP_WEBHOOK_SECRET;
+
+app.post(
+  "/razorpay-webhook",
+  express.raw({ type: "application/json" }),
+  async (req, res) => {
+    try {
+      const signature = req.headers["x-razorpay-signature"];
+
+      const expectedSignature = crypto
+        .createHmac("sha256", signatureSecret)
+        .update(req.body)
+        .digest("hex");
+
+      if (expectedSignature !== signature) {
+        return res.status(200).json({ error: "Invalid signature" });
+      }
+
+      const payload = JSON.parse(req.body.toString());
+      const orderId = payload.payload.order.entity.id;
+
+      const pendingOrder = ordersJson.find(
+        (order) => order.orderId === orderId
+      );
+
+      if (!pendingOrder) {
+        return res.status(200).json({ message: "Order not found" });
+      }
+
+      if (pendingOrder.orderStatus === "paid") {
+        return res.status(200).json({ message: "Already processed" });
+      }
+
+      pendingOrder.orderStatus = "paid";
+      pendingOrder.paidAt = new Date().toISOString();
+      pendingOrder.webhookReceivedAt = new Date().toISOString();
+
+      await writeFile("./orders.json", JSON.stringify(ordersJson, null, 2));
+
+      return res.status(200).json({ received: true });
+    } catch (err) {
+      return res.status(200).json({ error: err.message });
+    }
+  }
+);
 
 app.use(express.json());
 
@@ -83,31 +132,16 @@ app.post("/cart/checkout", async (req, res) => {
 });
 
 app.post("/complete-order", async (req, res) => {
-  const { orderId, userName, userContact } = req.body;
+  const { orderId } = req.body;
 
-  if (!orderId) {
-    return res.status(400).json({ error: "Order id is missing" });
+  const order = ordersJson.find(o => o.orderId === orderId);
+
+  if (!order) {
+    return res.status(200).json({ message: "Order not found" });
   }
 
-  const pendingOrder = ordersJson.find(
-    (order) => order.orderId === orderId && order.orderStatus === "pending"
-  );
-
-  if (!pendingOrder) {
-    return res.status(400).json({ error: "Order not found" });
-  }
-
-  const checkOrder = await instance.orders.fetch(orderId);
-  if (checkOrder.status !== "paid") {
-    return res.status(400).json({ error: "Payment not completed" });
-  }
-
-  pendingOrder.orderStatus = "paid";
-  pendingOrder.orderId = orderId;
-  pendingOrder.userName = userName;
-  pendingOrder.userContact = userContact;
-  pendingOrder.paidAt = new Date().toISOString();
-
+  order.frontendReceivedAt = new Date().toISOString();
+  
   await writeFile("./orders.json", JSON.stringify(ordersJson, null, 2));
 
   return res
